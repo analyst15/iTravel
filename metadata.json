@@ -1,0 +1,6 @@
+{
+  "name": "iTravel",
+  "description": "A premium visa consultancy, flight booking agency, and travel advisory platform with live tracking and an AI-powered conversational assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

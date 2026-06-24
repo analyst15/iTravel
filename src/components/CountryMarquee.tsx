@@ -45,7 +45,7 @@ export default function CountryMarquee() {
           Supported Destinations & Key Express Benefits
         </h3>
         <p className="max-w-2xl mx-auto text-xs sm:text-sm text-stone-500 font-sans font-medium">
-          Whether you are traveling for higher education, business opportunities, or family leisure, our certified experts cover visa filings and travel logistics for major global destinations.
+          Whether you are traveling for business opportunities or family leisure, our certified experts cover visa filings and travel logistics for major global destinations.
         </p>
       </div>
 

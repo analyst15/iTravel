@@ -11,7 +11,7 @@ const DESTINATIONS_CAROUSEL_DATA = [
     shortName: "UK",
     image: "https://firebasestorage.googleapis.com/v0/b/itravel-d4c72.firebasestorage.app/o/Images%2FUK.jpg?alt=media&token=16607a32-8269-482b-9588-1c848e53f840",
     processing: "10-15 Business Days",
-    tagline: "Standard Visitor, Study & Business Pathways",
+    tagline: "Standard Visitor & Business Pathways",
     badge: "London & Beyond"
   },
   {
@@ -19,7 +19,7 @@ const DESTINATIONS_CAROUSEL_DATA = [
     shortName: "US",
     image: "https://firebasestorage.googleapis.com/v0/b/itravel-d4c72.firebasestorage.app/o/Images%2FUS.jpg?alt=media&token=1486df61-d08b-426b-85d1-c7a2bbc11de3",
     processing: "15-30 Days (DS-160 Prep)",
-    tagline: "B1/B2 Visitor, F1 Student & J1 Entry Support",
+    tagline: "B1/B2 Visitor & J1 Entry Support",
     badge: "Stateside Dreams"
   },
   {
@@ -43,7 +43,7 @@ const DESTINATIONS_CAROUSEL_DATA = [
     shortName: "Australia",
     image: "https://firebasestorage.googleapis.com/v0/b/itravel-d4c72.firebasestorage.app/o/Images%2FAustralia.jpg?alt=media&token=8d3ba267-19e2-49ec-9979-4ccbd3597e57",
     processing: "15-25 Days",
-    tagline: "ImmiAccount Subclass 600 Visitor & Student Dossiers",
+    tagline: "ImmiAccount Student Dossiers",
     badge: "Outback Explorer"
   }
 ];

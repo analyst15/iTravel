@@ -27,7 +27,9 @@ import {
   Instagram,
   Facebook,
   Linkedin,
-  Plane
+  Plane,
+  Sparkles,
+  ArrowUpRight
 } from "lucide-react";
 import { VisaApplication, TravelPackage } from "./types";
 import { MOCK_APPLICATIONS, DESTINATIONS } from "./data";
@@ -62,9 +64,10 @@ import DestinationsCarousel from "./components/DestinationsCarousel";
 import { ContactPage } from "./components/ContactPage";
 import TestimonialsSection from "./components/TestimonialsSection";
 import CountryMarquee from "./components/CountryMarquee";
+import EventsPage from "./components/EventsPage";
 
 export default function App() {
-  const [view, setView] = useState<"home" | "tracker" | "apply" | "ai-advisor" | "assessment" | "packages" | "agency-portal" | "contact">("home");
+  const [view, setView] = useState<"home" | "tracker" | "apply" | "ai-advisor" | "assessment" | "packages" | "agency-portal" | "contact" | "events">("home");
   const [applications, setApplications] = useState<VisaApplication[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedDestName, setSelectedDestName] = useState<string | undefined>(undefined);
@@ -263,6 +266,19 @@ export default function App() {
               <button
                 onClick={() => {
                   setServicesDropdownOpen(false);
+                  setView("events");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`text-sm font-bold tracking-wide transition duration-150 cursor-pointer ${
+                  view === "events" ? "text-[#FF4F01]" : "text-stone-900 hover:text-[#023B6D]"
+                }`}
+              >
+                Events
+              </button>
+
+              <button
+                onClick={() => {
+                  setServicesDropdownOpen(false);
                   setView("contact");
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
@@ -320,6 +336,19 @@ export default function App() {
                 className="w-full text-left p-3 rounded-xl text-xs font-bold transition-all hover:bg-stone-50 text-stone-700"
               >
                 Services
+              </button>
+
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setView("events");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`w-full text-left p-3 rounded-xl text-xs font-bold transition-all ${
+                  view === "events" ? "bg-[#023B6D]/10 text-[#023B6D]" : "hover:bg-stone-50 text-stone-700"
+                }`}
+              >
+                Events
               </button>
 
               <button
@@ -449,9 +478,9 @@ export default function App() {
             {/* Bento statistics metrics - SECOND PILLAR */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
               {[
-                { title: "25", val: "Destinations", p: "Globally curated pathways and international travel routes." },
-                { title: "20 Years", val: "Of Experience", p: "Deep consular insight and trusted travel planning expertise." },
-                { title: "24/7", val: "Customer Support", p: "Speak to our experienced Nairobi-based advisors anytime." }
+                { title: "25+", val: "Destinations", p: "Globally curated pathways and international travel routes." },
+                { title: "1-on-1", val: "Strategy Session", p: "100% of clients receive personalized guidance from us." },
+                { title: "Mon - Sat", val: "Operational Timings", p: "Weekdays: 8:30 AM – 5:00 PM, Saturdays: 8:30 AM – 3:00 PM." }
               ].map((stat, i) => (
                 <div key={i} className="bg-[#023B6D]/5 dark:bg-stone-50 border border-stone-200/65 dark:border-stone-200 p-6 rounded-2xl text-center space-y-1.5 shadow-sm hover:shadow-md transition">
                   <p className="text-2xl md:text-3.5xl font-black text-[#023B6D] dark:text-[#023B6D] leading-none">{stat.title}</p>
@@ -459,6 +488,40 @@ export default function App() {
                   <p className="text-xs text-stone-500 dark:text-stone-500 leading-relaxed font-sans">{stat.p}</p>
                 </div>
               ))}
+            </div>
+
+            {/* USP Highlight Banner - Personalised Interview Preparation */}
+            <div className="bg-gradient-to-r from-[#023B6D] via-[#012d54] to-[#012547] rounded-3xl p-6 md:p-8 text-white relative overflow-hidden shadow-md border border-white/10">
+              {/* Background soft styling lights */}
+              <div className="absolute top-0 right-0 w-64 h-64 bg-[#FF4F01]/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#023B6D]/40 rounded-full blur-2xl -ml-10 -mb-10 pointer-events-none" />
+              
+              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div className="lg:col-span-8 space-y-3.5 text-left">
+                  <div className="inline-flex items-center gap-2 bg-[#FF4F01] text-white px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-sm">
+                    <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+                    Our Key Unique Selling Point (USP)
+                  </div>
+                  <h3 className="text-xl md:text-2.5xl font-extrabold uppercase tracking-tight leading-tight">
+                    Personalised Interview Preparation
+                  </h3>
+                  <p className="text-xs md:text-sm text-stone-200 font-sans leading-relaxed max-w-3xl font-normal">
+                    Our customized, one-on-one mock interviews and consular prep drills are specifically tailored to align with your personal travel history, financial document profile, and embassy guidelines. We equip you with the strategic framework and absolute confidence needed to secure your visa.
+                  </p>
+                </div>
+                <div className="lg:col-span-4 flex justify-start lg:justify-end">
+                  <button
+                    onClick={() => {
+                      setView("contact");
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="w-full sm:w-auto py-4 px-6 bg-[#FF4F01] hover:bg-[#e04500] text-white font-extrabold rounded-xl text-xs uppercase tracking-wider transition-all duration-150 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01] active:scale-95"
+                  >
+                    <span>Book Prep Session</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
             </div>
 
             {/* Explore Top Destinations Automatic Multi-Card Carousel */}
@@ -641,6 +704,11 @@ export default function App() {
           <ContactPage />
         )}
 
+        {/* TAB 9: Dedicated Consular Events Page */}
+        {view === "events" && (
+          <EventsPage />
+        )}
+
       </main>
 
       {/* Corporate footer */}
@@ -730,51 +798,49 @@ export default function App() {
                   }} 
                   className="text-stone-300 hover:text-[#FF4F01] hover:translate-x-1 transition-all duration-150 cursor-pointer text-left"
                 >
-                  Consular Home
+                  Home
                 </button>
               </li>
               <li>
                 <button 
                   onClick={() => {
-                    setView("apply");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    navigateToSection("about-us-detailed-section");
                   }} 
                   className="text-stone-300 hover:text-[#FF4F01] hover:translate-x-1 transition-all duration-150 cursor-pointer text-left"
                 >
-                  Visa Application Form
+                  About Us
                 </button>
               </li>
               <li>
                 <button 
                   onClick={() => {
-                    setView("tracker");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    navigateToSection("premium-core-services");
                   }} 
                   className="text-stone-300 hover:text-[#FF4F01] hover:translate-x-1 transition-all duration-150 cursor-pointer text-left"
                 >
-                  Visa Application Tracker
+                  Services
                 </button>
               </li>
               <li>
                 <button 
                   onClick={() => {
-                    setView("ai-advisor");
+                    setView("events");
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }} 
                   className="text-stone-300 hover:text-[#FF4F01] hover:translate-x-1 transition-all duration-150 cursor-pointer text-left"
                 >
-                  Ask AI Advisor
+                  Events
                 </button>
               </li>
               <li>
                 <button 
                   onClick={() => {
-                    setView("packages");
+                    setView("contact");
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }} 
                   className="text-stone-300 hover:text-[#FF4F01] hover:translate-x-1 transition-all duration-150 cursor-pointer text-left"
                 >
-                  Premium Tour Packages
+                  Contact Us
                 </button>
               </li>
             </ul>
@@ -783,7 +849,7 @@ export default function App() {
           <div className="space-y-3 font-sans text-xs sm:text-sm">
             <h4 className="font-extrabold uppercase text-white text-sm sm:text-base tracking-widest">Operator Disclaimer</h4>
             <p className="text-xs text-stone-400 leading-relaxed text-left font-normal">
-              We do not issue sovereign visas; visa allocation lies solely with relevant sovereign embassies (US Gigiri, TLScontact, UKVI VFS).
+              iTravel is an independent travel consultancy and visa prep agency. We assist with compilation, booking, and eligibility analysis. We are not a diplomatic office. Visa allocation is the exclusive authority of foreign sovereign mission state representatives.
             </p>
           </div>
 
@@ -806,6 +872,8 @@ export default function App() {
           </div>
           <div className="flex flex-wrap gap-4 mt-2 sm:mt-0 justify-center">
             <button onClick={() => setView("home")} className="hover:underline hover:text-white cursor-pointer">Consular Home</button>
+            <span>•</span>
+            <button onClick={() => setView("events")} className="hover:underline hover:text-white cursor-pointer">Masterclass Events</button>
             <span>•</span>
             <button onClick={() => setView("agency-portal")} className="hover:underline hover:text-white cursor-pointer select-all select-none">Counselor Hub Portal</button>
             <span>•</span>

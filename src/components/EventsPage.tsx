@@ -146,6 +146,7 @@ export default function EventsPage() {
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
   const [adminPassphrase, setAdminPassphrase] = useState<string>("");
   const [adminAuthError, setAdminAuthError] = useState<boolean>(false);
+  const [deletingEventId, setDeletingEventId] = useState<string | null>(null);
 
   // New Event Form State
   const [newEvent, setNewEvent] = useState({
@@ -270,11 +271,10 @@ export default function EventsPage() {
   };
 
   const handleDeleteEvent = (id: string) => {
-    if (window.confirm("Are you sure you want to delete this event from the schedule?")) {
-      const updated = events.filter(evt => evt.id !== id);
-      setEvents(updated);
-      localStorage.setItem("itravel_events", JSON.stringify(updated));
-    }
+    const updated = events.filter(evt => evt.id !== id);
+    setEvents(updated);
+    localStorage.setItem("itravel_events", JSON.stringify(updated));
+    setDeletingEventId(null);
   };
 
   const handleOpenRegistration = (event: Event) => {
@@ -320,224 +320,7 @@ export default function EventsPage() {
         <p className="text-stone-500 text-xs sm:text-sm font-sans leading-relaxed">
           Unlock consular insight and build visa-ready strategies at our expert-led sessions. Learn standard document compilation, ties reinforcement, and mock interview drills directly from our team in Westlands, Nairobi.
         </p>
-
-        {/* Organizer Portal Entry Trigger Button */}
-        <div className="pt-2">
-          <button
-            onClick={() => {
-              setShowAdminPortal(!showAdminPortal);
-              setAdminAuthError(false);
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-stone-100 hover:bg-[#023B6D]/10 text-[#023B6D] rounded-xl text-xs font-bold uppercase tracking-wider transition duration-150 border border-stone-200 cursor-pointer shadow-sm"
-          >
-            {isAdminAuthenticated ? (
-              <Unlock className="w-3.5 h-3.5 text-emerald-600" />
-            ) : (
-              <Lock className="w-3.5 h-3.5 text-stone-500" />
-            )}
-            <span>{showAdminPortal ? "Close Organizer Portal" : "Organizer Portal"}</span>
-          </button>
-        </div>
       </div>
-
-      {/* Organizer Portal Collapsible Panel */}
-      <AnimatePresence>
-        {showAdminPortal && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden bg-stone-50/80 border border-stone-200 rounded-3xl"
-          >
-            <div className="p-6 md:p-8 space-y-6">
-              {!isAdminAuthenticated ? (
-                /* Authenticate Form */
-                <form onSubmit={handleAdminAuthSubmit} className="max-w-md mx-auto space-y-4 text-center">
-                  <div className="space-y-2">
-                    <Lock className="w-8 h-8 text-[#023B6D] mx-auto" />
-                    <h3 className="text-sm font-extrabold uppercase text-[#023B6D] tracking-wider">Organizer Authentication</h3>
-                    <p className="text-xs text-stone-500">Please enter the counselor passphrase to access the event publisher portal.</p>
-                  </div>
-                  
-                  <div className="flex gap-2">
-                    <input
-                      type="password"
-                      required
-                      placeholder="Enter passphrase (e.g. itravel)"
-                      value={adminPassphrase}
-                      onChange={(e) => setAdminPassphrase(e.target.value)}
-                      className="flex-grow px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
-                    />
-                    <button
-                      type="submit"
-                      className="px-5 py-2.5 bg-[#023B6D] hover:bg-[#FF4F01] text-white font-extrabold rounded-xl text-xs uppercase tracking-wider transition-colors duration-150 cursor-pointer"
-                    >
-                      Verify
-                    </button>
-                  </div>
-
-                  {adminAuthError && (
-                    <p className="text-xs font-semibold text-rose-600">Incorrect credentials. Hint: the default passphrase is "itravel".</p>
-                  )}
-                </form>
-              ) : (
-                /* Authenticated Creator Panel */
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between gap-4 border-b border-stone-200/60 pb-4">
-                    <div className="text-left">
-                      <h3 className="text-lg font-black text-[#023B6D] uppercase tracking-tight">Create & Publish a New Event</h3>
-                      <p className="text-xs text-stone-500 mt-1">Specify parameters to broadcast a new masterclass or webinar session immediately.</p>
-                    </div>
-                    <button
-                      onClick={() => setIsAdminAuthenticated(false)}
-                      className="px-3 py-1.5 bg-stone-200 hover:bg-rose-50 hover:text-rose-600 text-stone-600 rounded-lg text-[10px] font-bold uppercase tracking-wider transition duration-150 cursor-pointer"
-                    >
-                      Logout Session
-                    </button>
-                  </div>
-
-                  {eventCreationSuccess && (
-                    <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl flex items-center gap-3 text-xs font-bold animate-fade-in text-left">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                      <span>The custom event has been compiled and published live below!</span>
-                    </div>
-                  )}
-
-                  <form onSubmit={handleCreateEventSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
-                    {/* Event Title */}
-                    <div className="space-y-1.5 md:col-span-2">
-                      <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Event Title *</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. US Student Visa Prep: Strengthening Academic & Financial Ties"
-                        value={newEvent.title}
-                        onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
-                        className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
-                      />
-                    </div>
-
-                    {/* Category Selector */}
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Event Category *</label>
-                      <select
-                        value={newEvent.category}
-                        onChange={(e) => setNewEvent({ ...newEvent, category: e.target.value })}
-                        className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
-                      >
-                        <option value="Fair">Fair</option>
-                        <option value="Webinar">Webinar</option>
-                        <option value="School Visit">School Visit</option>
-                        <option value="in-person workshop">in-person workshop</option>
-                      </select>
-                    </div>
-
-                    {/* Date Picker */}
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Date *</label>
-                      <input
-                        type="date"
-                        required
-                        value={newEvent.date}
-                        onChange={(e) => setNewEvent({ ...newEvent, date: e.target.value })}
-                        className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
-                      />
-                    </div>
-
-                    {/* Time String */}
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Time & Duration *</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. 10:00 AM – 12:30 PM (EAT)"
-                        value={newEvent.time}
-                        onChange={(e) => setNewEvent({ ...newEvent, time: e.target.value })}
-                        className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
-                      />
-                    </div>
-
-                    {/* Location Description */}
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Location / Platform Address *</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. Exclusive Live Stream (Zoom) or Fortis Tower"
-                        value={newEvent.location}
-                        onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
-                        className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
-                      />
-                    </div>
-
-                    {/* Online vs In person */}
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Is this an Online Zoom Webinar?</label>
-                      <div className="flex gap-4 pt-2.5">
-                        <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-stone-700">
-                          <input
-                            type="radio"
-                            checked={newEvent.isOnline}
-                            onChange={() => setNewEvent({ ...newEvent, isOnline: true })}
-                            className="text-[#023B6D] focus:ring-[#023B6D]/25"
-                          />
-                          Yes (Online Zoom)
-                        </label>
-                        <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-stone-700">
-                          <input
-                            type="radio"
-                            checked={!newEvent.isOnline}
-                            onChange={() => setNewEvent({ ...newEvent, isOnline: false })}
-                            className="text-[#023B6D] focus:ring-[#023B6D]/25"
-                          />
-                          No (In-Person / Hybrid)
-                        </label>
-                      </div>
-                    </div>
-
-                    {/* Ticket Price info */}
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Admission Price / Ticket Label *</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. Free Access, Free (Reservation Required)"
-                        value={newEvent.price}
-                        onChange={(e) => setNewEvent({ ...newEvent, price: e.target.value })}
-                        className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
-                      />
-                    </div>
-
-                    {/* Description Text */}
-                    <div className="space-y-1.5 md:col-span-2">
-                      <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Event Agenda & Description *</label>
-                      <textarea
-                        rows={3}
-                        required
-                        placeholder="Detail the agenda, visa types covered, documents analyzed, or other key focus areas..."
-                        value={newEvent.description}
-                        onChange={(e) => setNewEvent({ ...newEvent, description: e.target.value })}
-                        className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D] resize-none"
-                      />
-                    </div>
-
-                    {/* Submit Button */}
-                    <div className="md:col-span-2 pt-2 flex justify-end">
-                      <button
-                        type="submit"
-                        className="px-6 py-3 bg-[#023B6D] hover:bg-[#FF4F01] text-white font-extrabold rounded-xl text-xs uppercase tracking-wider transition-colors duration-150 flex items-center gap-2 cursor-pointer shadow-md"
-                      >
-                        <Plus className="w-4 h-4" />
-                        <span>Publish Live Event</span>
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Filter & Search Bar */}
       <div className="bg-stone-50 border border-stone-200/60 rounded-3xl p-4 md:p-6 flex flex-col md:flex-row gap-4 justify-between items-center shadow-sm">
@@ -609,16 +392,41 @@ export default function EventsPage() {
                         {evt.price}
                       </span>
                       {isAdminAuthenticated && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteEvent(evt.id);
-                          }}
-                          className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                          title="Delete Event"
-                        >
-                          <Trash2 className="w-4.5 h-4.5" />
-                        </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {deletingEventId === evt.id ? (
+                            <div className="flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-lg p-0.5 animate-fade-in shrink-0">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteEvent(evt.id);
+                                }}
+                                className="px-2 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded text-[10px] font-bold uppercase transition cursor-pointer"
+                              >
+                                Delete
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDeletingEventId(null);
+                                }}
+                                className="px-2 py-1 bg-stone-200 hover:bg-stone-300 text-stone-700 rounded text-[10px] font-bold uppercase transition cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDeletingEventId(evt.id);
+                              }}
+                              className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                              title="Delete Event"
+                            >
+                              <Trash2 className="w-4.5 h-4.5" />
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
 
@@ -685,6 +493,229 @@ export default function EventsPage() {
       )}
 
 
+
+      {/* Organizer Portal Collapsible Panel */}
+      <div id="organizer-portal-container">
+        <AnimatePresence>
+          {showAdminPortal && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden bg-stone-50/85 border border-stone-200 rounded-3xl my-6"
+            >
+              <div className="p-6 md:p-8 space-y-6">
+                {!isAdminAuthenticated ? (
+                  /* Authenticate Form */
+                  <form onSubmit={handleAdminAuthSubmit} className="max-w-md mx-auto space-y-4 text-center">
+                    <div className="space-y-2">
+                      <Lock className="w-8 h-8 text-[#023B6D] mx-auto" />
+                      <h3 className="text-sm font-extrabold uppercase text-[#023B6D] tracking-wider">Organizer Authentication</h3>
+                      <p className="text-xs text-stone-500">Please enter the counselor passphrase to access the event publisher portal.</p>
+                    </div>
+                    
+                    <div className="flex gap-2">
+                      <input
+                        type="password"
+                        required
+                        placeholder="Enter passphrase (e.g. itravel)"
+                        value={adminPassphrase}
+                        onChange={(e) => setAdminPassphrase(e.target.value)}
+                        className="flex-grow px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
+                      />
+                      <button
+                        type="submit"
+                        className="px-5 py-2.5 bg-[#023B6D] hover:bg-[#FF4F01] text-white font-extrabold rounded-xl text-xs uppercase tracking-wider transition-colors duration-150 cursor-pointer"
+                      >
+                        Verify
+                      </button>
+                    </div>
+
+                    {adminAuthError && (
+                      <p className="text-xs font-semibold text-rose-600">Incorrect credentials. Hint: the default passphrase is "itravel".</p>
+                    )}
+                  </form>
+                ) : (
+                  /* Authenticated Creator Panel */
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between gap-4 border-b border-stone-200/60 pb-4">
+                      <div className="text-left">
+                        <h3 className="text-lg font-black text-[#023B6D] uppercase tracking-tight">Create & Publish a New Event</h3>
+                        <p className="text-xs text-stone-500 mt-1">Specify parameters to broadcast a new masterclass or webinar session immediately.</p>
+                      </div>
+                      <button
+                        onClick={() => setIsAdminAuthenticated(false)}
+                        className="px-3 py-1.5 bg-stone-200 hover:bg-rose-50 hover:text-rose-600 text-stone-600 rounded-lg text-[10px] font-bold uppercase tracking-wider transition duration-150 cursor-pointer"
+                      >
+                        Logout Session
+                      </button>
+                    </div>
+
+                    {eventCreationSuccess && (
+                      <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl flex items-center gap-3 text-xs font-bold animate-fade-in text-left">
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                        <span>The custom event has been compiled and published live below!</span>
+                      </div>
+                    )}
+
+                    <form onSubmit={handleCreateEventSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+                      {/* Event Title */}
+                      <div className="space-y-1.5 md:col-span-2">
+                        <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Event Title *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. US Student Visa Prep: Strengthening Academic & Financial Ties"
+                          value={newEvent.title}
+                          onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
+                          className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
+                        />
+                      </div>
+
+                      {/* Category Selector */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Event Category *</label>
+                        <select
+                          value={newEvent.category}
+                          onChange={(e) => setNewEvent({ ...newEvent, category: e.target.value })}
+                          className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
+                        >
+                          <option value="Fair">Fair</option>
+                          <option value="Webinar">Webinar</option>
+                          <option value="School Visit">School Visit</option>
+                          <option value="in-person workshop">in-person workshop</option>
+                        </select>
+                      </div>
+
+                      {/* Date Picker */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Date *</label>
+                        <input
+                          type="date"
+                          required
+                          value={newEvent.date}
+                          onChange={(e) => setNewEvent({ ...newEvent, date: e.target.value })}
+                          className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
+                        />
+                      </div>
+
+                      {/* Time String */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Time & Duration *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. 10:00 AM – 12:30 PM (EAT)"
+                          value={newEvent.time}
+                          onChange={(e) => setNewEvent({ ...newEvent, time: e.target.value })}
+                          className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
+                        />
+                      </div>
+
+                      {/* Location Description */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Location / Platform Address *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Exclusive Live Stream (Zoom) or Fortis Tower"
+                          value={newEvent.location}
+                          onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
+                          className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
+                        />
+                      </div>
+
+                      {/* Online vs In person */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Is this an Online Zoom Webinar?</label>
+                        <div className="flex gap-4 pt-2.5">
+                          <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-stone-700">
+                            <input
+                              type="radio"
+                              checked={newEvent.isOnline}
+                              onChange={() => setNewEvent({ ...newEvent, isOnline: true })}
+                              className="text-[#023B6D] focus:ring-[#023B6D]/25"
+                            />
+                            Yes (Online Zoom)
+                          </label>
+                          <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-stone-700">
+                            <input
+                              type="radio"
+                              checked={!newEvent.isOnline}
+                              onChange={() => setNewEvent({ ...newEvent, isOnline: false })}
+                              className="text-[#023B6D] focus:ring-[#023B6D]/25"
+                            />
+                            No (In-Person / Hybrid)
+                          </label>
+                        </div>
+                      </div>
+
+                      {/* Ticket Price info */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Admission Price / Ticket Label *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Free Access, Free (Reservation Required)"
+                          value={newEvent.price}
+                          onChange={(e) => setNewEvent({ ...newEvent, price: e.target.value })}
+                          className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
+                        />
+                      </div>
+
+                      {/* Description Text */}
+                      <div className="space-y-1.5 md:col-span-2">
+                        <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">Event Agenda & Description *</label>
+                        <textarea
+                          rows={3}
+                          required
+                          placeholder="Detail the agenda, visa types covered, documents analyzed, or other key focus areas..."
+                          value={newEvent.description}
+                          onChange={(e) => setNewEvent({ ...newEvent, description: e.target.value })}
+                          className="w-full px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D] resize-none"
+                        />
+                      </div>
+
+                      {/* Submit Button */}
+                      <div className="md:col-span-2 pt-2 flex justify-end">
+                        <button
+                          type="submit"
+                          className="px-6 py-3 bg-[#023B6D] hover:bg-[#FF4F01] text-white font-extrabold rounded-xl text-xs uppercase tracking-wider transition-colors duration-150 flex items-center gap-2 cursor-pointer shadow-md"
+                        >
+                          <Plus className="w-4 h-4" />
+                          <span>Publish Live Event</span>
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Footer Area with administrative/organizer portal access */}
+      <div className="pt-10 border-t border-stone-200/50 flex flex-col sm:flex-row items-center justify-center gap-4 text-center">
+        <button
+          onClick={() => {
+            setShowAdminPortal(!showAdminPortal);
+            setAdminAuthError(false);
+            // Scroll to portal container smoothly
+            setTimeout(() => {
+              document.getElementById("organizer-portal-container")?.scrollIntoView({ behavior: "smooth" });
+            }, 150);
+          }}
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-stone-50 hover:bg-stone-100 text-stone-500 hover:text-[#023B6D] rounded-xl text-[11px] font-bold uppercase tracking-wider transition duration-150 border border-stone-200/60 cursor-pointer shadow-sm"
+        >
+          {isAdminAuthenticated ? (
+            <Unlock className="w-3.5 h-3.5 text-emerald-600" />
+          ) : (
+            <Lock className="w-3.5 h-3.5 text-stone-400" />
+          )}
+          <span>{showAdminPortal ? "Close Manage Events" : "Manage Events"}</span>
+        </button>
+      </div>
 
       {/* Registration Modal Dialog (AnimatePresence React) */}
       <AnimatePresence>

@@ -490,40 +490,6 @@ export default function App() {
               ))}
             </div>
 
-            {/* USP Highlight Banner - Personalised Interview Preparation */}
-            <div className="bg-gradient-to-r from-[#023B6D] via-[#012d54] to-[#012547] rounded-3xl p-6 md:p-8 text-white relative overflow-hidden shadow-md border border-white/10">
-              {/* Background soft styling lights */}
-              <div className="absolute top-0 right-0 w-64 h-64 bg-[#FF4F01]/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
-              <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#023B6D]/40 rounded-full blur-2xl -ml-10 -mb-10 pointer-events-none" />
-              
-              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div className="lg:col-span-8 space-y-3.5 text-left">
-                  <div className="inline-flex items-center gap-2 bg-[#FF4F01] text-white px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-sm">
-                    <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-                    Our Key Unique Selling Point (USP)
-                  </div>
-                  <h3 className="text-xl md:text-2.5xl font-extrabold uppercase tracking-tight leading-tight">
-                    Personalised Interview Preparation
-                  </h3>
-                  <p className="text-xs md:text-sm text-stone-200 font-sans leading-relaxed max-w-3xl font-normal">
-                    Our customized, one-on-one mock interviews and consular prep drills are specifically tailored to align with your personal travel history, financial document profile, and embassy guidelines. We equip you with the strategic framework and absolute confidence needed to secure your visa.
-                  </p>
-                </div>
-                <div className="lg:col-span-4 flex justify-start lg:justify-end">
-                  <button
-                    onClick={() => {
-                      setView("contact");
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="w-full sm:w-auto py-4 px-6 bg-[#FF4F01] hover:bg-[#e04500] text-white font-extrabold rounded-xl text-xs uppercase tracking-wider transition-all duration-150 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer hover:scale-[1.01] active:scale-95"
-                  >
-                    <span>Book Prep Session</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
             {/* Explore Top Destinations Automatic Multi-Card Carousel */}
             <DestinationsCarousel 
               onSelectDestination={(destName) => {
@@ -869,15 +835,6 @@ export default function App() {
                 Tech Ninja
               </a>
             </p>
-          </div>
-          <div className="flex flex-wrap gap-4 mt-2 sm:mt-0 justify-center">
-            <button onClick={() => setView("home")} className="hover:underline hover:text-white cursor-pointer">Consular Home</button>
-            <span>•</span>
-            <button onClick={() => setView("events")} className="hover:underline hover:text-white cursor-pointer">Masterclass Events</button>
-            <span>•</span>
-            <button onClick={() => setView("agency-portal")} className="hover:underline hover:text-white cursor-pointer select-all select-none">Counselor Hub Portal</button>
-            <span>•</span>
-            <span className="text-[10px] font-mono select-none">v2.4.0 Live Stable</span>
           </div>
         </div>
       </footer>

@@ -322,10 +322,18 @@ async function startServer() {
         });
       } catch (err: any) {
         console.error("Failed to send email via SMTP:", err);
-        return res.status(500).json({ 
-          success: false, 
-          error: "Inquiry accepted but failed to send email via configured SMTP server.",
-          details: err.message 
+        console.log("\n==================================================================================");
+        console.log(`[SMTP FAILBACK-LOG] INQUIRY EMAIL NOTIFICATION TO: ${targetEmail}`);
+        console.log(`SUBJECT: ${emailSubject}`);
+        console.log("----------------------------------------------------------------------------------");
+        console.log(`TYPE: ${type.toUpperCase()}`);
+        console.log("PAYLOAD:", JSON.stringify(data, null, 2));
+        console.log("==================================================================================\n");
+
+        return res.json({ 
+          success: true, 
+          smtpFailed: true,
+          message: "Your inquiry has been successfully logged on our server, but email notification dispatch failed." 
         });
       }
     } else {

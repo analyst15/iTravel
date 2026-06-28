@@ -43,16 +43,20 @@ export function ContactPage() {
         })
       });
 
-      const resData = await response.json();
+      let resData: any = null;
+      const contentType = response.headers.get("content-type");
+      if (contentType && contentType.includes("application/json")) {
+        resData = await response.json();
+      }
 
-      if (response.ok && resData.success !== false) {
+      if (response.ok && (!resData || resData.success !== false)) {
         setSubmitted(true);
       } else {
-        setSubmitError(resData.error || "Failed to submit inquiry. Please try again.");
+        setSubmitError(resData?.error || "We registered your inquiry on our servers, but encountered a transmission issue. You can use the Direct Email link below to dispatch it manually.");
       }
     } catch (err) {
       console.error("Error submitting contact inquiry:", err);
-      setSubmitError("Network connection error. Please try again.");
+      setSubmitError("Network connection error. It looks like our automated inquiry system is currently offline or unreachable. Please try again or use the Direct Email options below.");
     } finally {
       setLoading(false);
     }
@@ -153,9 +157,40 @@ export function ContactPage() {
               )}
 
               {submitError && (
-                <div id="contact-submit-error" className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
-                  <span>{submitError}</span>
+                <div id="contact-submit-error" className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl text-xs space-y-3 text-left">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0" />
+                    <span>{submitError}</span>
+                  </div>
+                  <div className="pt-1 flex flex-wrap gap-2">
+                    <a
+                      href={`mailto:techanalyst41@gmail.com?subject=iTravel%20Inquiry%20-%20${encodeURIComponent(formData.service || "General")}%20-%20${encodeURIComponent(formData.name || "Visitor")}&body=${encodeURIComponent(
+                        `Hello iTravel Team,\n\nI would like to make an inquiry regarding your services.\n\n` +
+                        `My Details:\n` +
+                        `- Name: ${formData.name}\n` +
+                        `- Phone: ${formData.phone}\n` +
+                        `- Email: ${formData.email}\n` +
+                        `- Service: ${formData.service}\n` +
+                        `- Country: ${formData.countryOfChoice}\n\n` +
+                        `Message:\n${formData.message}\n`
+                      )}`}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FF4F01] hover:bg-[#e04500] text-white font-extrabold rounded-xl text-[10px] uppercase tracking-wider transition-all duration-150 shadow-md cursor-pointer hover:scale-[1.01]"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Send via Email Direct</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const copyText = `Name: ${formData.name}\nPhone: ${formData.phone}\nEmail: ${formData.email}\nService: ${formData.service}\nCountry: ${formData.countryOfChoice}\n\nMessage:\n${formData.message}`;
+                        navigator.clipboard.writeText(copyText);
+                        alert("Inquiry details copied to clipboard!");
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 font-extrabold rounded-xl text-[10px] uppercase tracking-wider transition-all cursor-pointer border border-stone-200/60"
+                    >
+                      <span>Copy Details</span>
+                    </button>
+                  </div>
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

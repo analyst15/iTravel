@@ -121,7 +121,7 @@ export default function VisaForm({ onSuccess, selectedDestinationName }: VisaFor
     };
 
     try {
-      // Send real-time notification to the backend to email techanalyst41@gmail.com
+      // Send real-time notification to the backend to email the designated recipient address
       await fetch("/api/submit-inquiry", {
         method: "POST",
         headers: {

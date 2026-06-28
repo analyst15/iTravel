@@ -176,12 +176,14 @@ async function startServer() {
   app.post("/api/submit-inquiry", async (req, res) => {
     const { type, data } = req.body; // type can be "contact" or "visa"
 
-    const smtpHost = process.env.SMTP_HOST || "smtp.gmail.com";
-    const smtpPort = parseInt(process.env.SMTP_PORT || "587", 10);
-    const smtpUser = process.env.SMTP_USER;
-    const smtpPass = process.env.SMTP_PASS;
+    const smtpHost = process.env.SMTP_HOST || process.env.MAIL_HOST || "mail.ilearn-global.com";
+    const smtpPort = parseInt(process.env.SMTP_PORT || process.env.MAIL_PORT || "587", 10);
+    const smtpUser = process.env.SMTP_USER || process.env.MAIL_USERNAME || "support@ilearn-global.com";
+    const smtpPass = process.env.SMTP_PASS || process.env.MAIL_PASSWORD;
+    const fromAddress = process.env.MAIL_FROM_ADDRESS || smtpUser;
+    const fromName = process.env.MAIL_FROM_NAME || "iTravel Premium Services";
 
-    const targetEmail = "techanalyst41@gmail.com";
+    const targetEmail = process.env.NOTIFICATION_RECIPIENT_EMAIL || process.env.NOTIFICATION_RECIPIENT || "itravel@ilearn-global.com";
 
     let emailSubject = "";
     let emailHtml = "";
@@ -290,78 +292,74 @@ async function startServer() {
       `;
     }
 
+    // Return success IMMEDIATELY to prevent client-side network timeouts on cPanel or blocked outgoing SMTP ports.
+    // The email dispatch is done asynchronously in the background.
+    res.json({ 
+      success: true, 
+      message: "Your inquiry has been successfully registered on the server. Notification transmission has been scheduled."
+    });
+
     if (smtpUser && smtpPass) {
-      try {
-        const transporter = nodemailer.createTransport({
-          host: smtpHost,
-          port: smtpPort,
-          secure: smtpPort === 465,
-          auth: {
-            user: smtpUser,
-            pass: smtpPass
-          },
-          connectionTimeout: 8000, // 8 seconds timeout
-          greetingTimeout: 8000,   // 8 seconds timeout
-          socketTimeout: 10000,     // 10 seconds timeout for data transmission
-          tls: {
-            rejectUnauthorized: false // Bypass SSL errors in cloud container environments
-          }
-        });
+      // Execute nodemailer dispatch asynchronously
+      (async () => {
+        try {
+          const transporter = nodemailer.createTransport({
+            host: smtpHost,
+            port: smtpPort,
+            secure: smtpPort === 465,
+            auth: {
+              user: smtpUser,
+              pass: smtpPass
+            },
+            connectionTimeout: 10000, // 10 seconds timeout
+            greetingTimeout: 10000,   // 10 seconds timeout
+            socketTimeout: 15000,     // 15 seconds timeout
+            tls: {
+              rejectUnauthorized: false // Bypass SSL verification errors which are common on cPanel/local environments
+            }
+          });
 
-        await transporter.sendMail({
-          from: `"iTravel Notification" <${smtpUser}>`,
-          to: targetEmail,
-          subject: emailSubject,
-          html: emailHtml
-        });
+          await transporter.sendMail({
+            from: `"${fromName}" <${fromAddress || smtpUser}>`,
+            to: targetEmail,
+            subject: emailSubject,
+            html: emailHtml
+          });
 
-        console.log(`Email successfully dispatched via SMTP to ${targetEmail} for type "${type}".`);
-        return res.json({ 
-          success: true, 
-          message: `Inquiry successfully sent to ${targetEmail}.` 
-        });
-      } catch (err: any) {
-        console.error("Failed to send email via SMTP:", err);
-        console.log("\n==================================================================================");
-        console.log(`[SMTP FAILBACK-LOG] INQUIRY EMAIL NOTIFICATION TO: ${targetEmail}`);
-        console.log(`SUBJECT: ${emailSubject}`);
-        console.log("----------------------------------------------------------------------------------");
-        console.log(`TYPE: ${type.toUpperCase()}`);
-        console.log("PAYLOAD:", JSON.stringify(data, null, 2));
-        console.log("==================================================================================\n");
-
-        return res.json({ 
-          success: true, 
-          smtpFailed: true,
-          message: "Your inquiry has been successfully logged on our server, but email notification dispatch failed." 
-        });
-      }
+          console.log(`[SMTP SUCCESS] Asynchronously sent inquiry email notification to ${targetEmail} via ${smtpHost}`);
+        } catch (err: any) {
+          console.error(`[SMTP ERROR] Asynchronous mail dispatch failed to ${targetEmail}:`, err.message);
+          console.log("\n======================== [SMTP FAILBACK LOG] ========================");
+          console.log(`TO: ${targetEmail}`);
+          console.log(`FROM: "${fromName}" <${fromAddress}>`);
+          console.log(`SUBJECT: ${emailSubject}`);
+          console.log("---------------------------------------------------------------------");
+          console.log("PAYLOAD DATA:", JSON.stringify(data, null, 2));
+          console.log("=====================================================================\n");
+        }
+      })();
     } else {
-      console.log("\n==================================================================================");
-      console.log(`[SMTP LOGFALLBACK] INQUIRY EMAIL NOTIFICATION TO: ${targetEmail}`);
+      console.log(`[SMTP SKIPPED] No SMTP_USER / MAIL_USERNAME configured. Falling back to local logging.`);
+      console.log("\n======================== [LOCAL EMAIL INQUIRY RECORD] ========================");
+      console.log(`TO: ${targetEmail}`);
       console.log(`SUBJECT: ${emailSubject}`);
-      console.log("----------------------------------------------------------------------------------");
-      console.log(`TYPE: ${type.toUpperCase()}`);
-      console.log("PAYLOAD:", JSON.stringify(data, null, 2));
-      console.log("==================================================================================\n");
-
-      return res.json({ 
-        success: true, 
-        smtpConfigured: false,
-        message: "Your inquiry has been logged! Set SMTP_USER and SMTP_PASS if you want active emails."
-      });
+      console.log("------------------------------------------------------------------------------");
+      console.log("PAYLOAD DATA:", JSON.stringify(data, null, 2));
+      console.log("==============================================================================\n");
     }
   });
 
   // SMTP Status Checker Endpoint
   app.get("/api/smtp-status", (req, res) => {
-    const smtpUser = process.env.SMTP_USER;
-    const smtpPass = process.env.SMTP_PASS;
+    const smtpUser = process.env.SMTP_USER || process.env.MAIL_USERNAME || "support@ilearn-global.com";
+    const smtpPass = process.env.SMTP_PASS || process.env.MAIL_PASSWORD;
+    const recipient = process.env.NOTIFICATION_RECIPIENT_EMAIL || process.env.NOTIFICATION_RECIPIENT || "itravel@ilearn-global.com";
     res.json({
       configured: !!(smtpUser && smtpPass),
       user: smtpUser || null,
-      host: process.env.SMTP_HOST || "smtp.gmail.com",
-      port: process.env.SMTP_PORT || "587"
+      host: process.env.SMTP_HOST || process.env.MAIL_HOST || "mail.ilearn-global.com",
+      port: process.env.SMTP_PORT || process.env.MAIL_PORT || "587",
+      recipient: recipient
     });
   });
 

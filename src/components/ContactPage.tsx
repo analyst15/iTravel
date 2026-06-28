@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Mail, Phone, MapPin, Clock, Send, CheckCircle2, MessageSquare, ShieldAlert } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, Send, CheckCircle2, MessageSquare, ShieldAlert, ChevronDown, ChevronUp, Server, Settings, Key, Terminal } from "lucide-react";
 
 export function ContactPage() {
   const [formData, setFormData] = useState({
@@ -13,7 +13,8 @@ export function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [smtpStatus, setSmtpStatus] = useState<{ configured: boolean; user: string | null; host: string; port: string } | null>(null);
+  const [smtpStatus, setSmtpStatus] = useState<{ configured: boolean; user: string | null; host: string; port: string; recipient?: string } | null>(null);
+  const [showCPanelGuide, setShowCPanelGuide] = useState(false);
 
   useEffect(() => {
     fetch("/api/smtp-status")
@@ -120,14 +121,14 @@ export function ContactPage() {
                       <span>SMTP Sandbox Offline Mode</span>
                     </div>
                     <p className="leading-relaxed font-sans text-stone-600">
-                      The application accepted your inquiry and successfully logged the payload to the developer container console. To transmit real emails directly to your inbox <strong>(techanalyst41@gmail.com)</strong>:
+                      The application accepted your inquiry and successfully logged the payload to the developer container console. To transmit real emails directly to your inbox <strong>({smtpStatus?.recipient || "itravel@ilearn-global.com"})</strong>:
                     </p>
                     <div className="bg-white/60 p-3 rounded-xl border border-amber-200/50 space-y-1 font-mono text-[10.5px]">
                       <p>1. Open <strong>Settings &gt; Secrets</strong></p>
                       <p>2. Define your SMTP credentials:</p>
                       <p className="pl-3 text-stone-500">• <strong className="text-amber-800">SMTP_USER</strong> = [your mail, e.g. sender@gmail.com]</p>
                       <p className="pl-3 text-stone-500">• <strong className="text-amber-800">SMTP_PASS</strong> = [your mail app password]</p>
-                      <p className="pl-3 text-stone-500">• <strong className="text-amber-800">SMTP_HOST</strong> = "smtp.gmail.com"</p>
+                      <p className="pl-3 text-stone-500">• <strong className="text-amber-800">SMTP_HOST</strong> = "mail.ilearn-global.com"</p>
                       <p className="pl-3 text-stone-500">• <strong className="text-amber-800">SMTP_PORT</strong> = 587</p>
                     </div>
                   </div>
@@ -151,7 +152,7 @@ export function ContactPage() {
                     SMTP Sandbox Active (Simulated Log Delivery)
                   </p>
                   <p className="text-[11px] leading-relaxed">
-                    Live email transmission to <strong>techanalyst41@gmail.com</strong> requires custom secrets. Configure <code>SMTP_USER</code> and <code>SMTP_PASS</code> in settings to route actual emails directly to your account.
+                    Live email transmission to <strong>{smtpStatus?.recipient || "itravel@ilearn-global.com"}</strong> requires custom secrets. Configure <code>SMTP_USER</code> and <code>SMTP_PASS</code> in settings to route actual emails directly to your account.
                   </p>
                 </div>
               )}
@@ -164,7 +165,7 @@ export function ContactPage() {
                   </div>
                   <div className="pt-1 flex flex-wrap gap-2">
                     <a
-                      href={`mailto:techanalyst41@gmail.com?subject=iTravel%20Inquiry%20-%20${encodeURIComponent(formData.service || "General")}%20-%20${encodeURIComponent(formData.name || "Visitor")}&body=${encodeURIComponent(
+                      href={`mailto:${smtpStatus?.recipient || "itravel@ilearn-global.com"}?subject=iTravel%20Inquiry%20-%20${encodeURIComponent(formData.service || "General")}%20-%20${encodeURIComponent(formData.name || "Visitor")}&body=${encodeURIComponent(
                         `Hello iTravel Team,\n\nI would like to make an inquiry regarding your services.\n\n` +
                         `My Details:\n` +
                         `- Name: ${formData.name}\n` +
@@ -375,6 +376,79 @@ export function ContactPage() {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* cPanel & Domain Deployment Configurations Guide */}
+          <div className="bg-white border border-stone-200 rounded-3xl shadow-sm overflow-hidden">
+            <button
+              onClick={() => setShowCPanelGuide(!showCPanelGuide)}
+              className="w-full p-6 flex items-center justify-between gap-4 hover:bg-stone-50/50 transition text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-[#023B6D]/10 text-[#023B6D] rounded-xl">
+                  <Server className="w-5 h-5 animate-pulse" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-stone-900 uppercase tracking-tight">cPanel Mail Setup</h4>
+                  <p className="text-[10px] text-stone-400 font-sans mt-0.5">Use local or custom SMTP configurations instead</p>
+                </div>
+              </div>
+              {showCPanelGuide ? (
+                <ChevronUp className="w-4 h-4 text-stone-500" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-stone-500" />
+              )}
+            </button>
+
+            {showCPanelGuide && (
+              <div className="px-6 pb-6 border-t border-stone-100 pt-4 space-y-4 text-left animate-fade-in text-xs text-stone-600">
+                <p className="leading-relaxed font-sans">
+                  If this application is deployed on your own domain using <strong>cPanel (Shared Hosting or VPS)</strong>, follow these steps to route inquiries straight to your mailboxes:
+                </p>
+
+                <div className="space-y-3 font-sans">
+                  <div className="flex gap-2.5 items-start">
+                    <span className="w-5 h-5 rounded-full bg-[#023B6D] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">1</span>
+                    <div className="space-y-1">
+                      <p className="font-bold text-stone-900">Create cPanel Email Account</p>
+                      <p className="text-[11px] text-stone-500">Go to <strong>cPanel &gt; Email Accounts</strong> and create a dedicated address (e.g., <code>inquiries@yourdomain.com</code>).</p>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2.5 items-start">
+                    <span className="w-5 h-5 rounded-full bg-[#023B6D] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">2</span>
+                    <div className="space-y-1">
+                      <p className="font-bold text-stone-900">Configure Environment Variables</p>
+                      <p className="text-[11px] text-stone-500">In <strong>Setup Node.js App</strong> (or your <code>.env</code> file in File Manager), set these configurations:</p>
+                      <div className="bg-stone-50 p-2.5 rounded-xl border border-stone-200/60 font-mono text-[10px] space-y-1 mt-1 text-stone-700 select-all">
+                        <p><strong className="text-[#023B6D]">MAIL_HOST</strong> = "mail.yourdomain.com" <span className="text-stone-400 italic">(or localhost)</span></p>
+                        <p><strong className="text-[#023B6D]">MAIL_PORT</strong> = 465 <span className="text-stone-400 italic">(or 587 / 25)</span></p>
+                        <p><strong className="text-[#023B6D]">MAIL_USERNAME</strong> = "inquiries@yourdomain.com"</p>
+                        <p><strong className="text-[#023B6D]">MAIL_PASSWORD</strong> = "YourEmailPassword"</p>
+                        <p><strong className="text-[#023B6D]">MAIL_FROM_ADDRESS</strong> = "inquiries@yourdomain.com"</p>
+                        <p><strong className="text-[#023B6D]">MAIL_FROM_NAME</strong> = "iTravel Premium Services"</p>
+                        <p><strong className="text-[#023B6D]">NOTIFICATION_RECIPIENT</strong> = "techanalyst41@gmail.com"</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2.5 items-start">
+                    <span className="w-5 h-5 rounded-full bg-[#023B6D] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">3</span>
+                    <div className="space-y-1">
+                      <p className="font-bold text-stone-900">Robust Background Sending</p>
+                      <p className="text-[11px] text-stone-500">We configured the API to submit in the background asynchronously. This ensures forms submit instantly without holding or triggering proxy connection timeouts.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-200 text-[11px] text-emerald-800 space-y-1 flex items-start gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0 mt-1.5" />
+                  <p className="leading-relaxed">
+                    <strong>Auto-fallback Log Enabled:</strong> Even if your cPanel server outgoing SMTP ports are blocked, the server logs the full payload in your application terminal/logs so you never lose any customer inquiry.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Warning / Important Disclaimer box */}

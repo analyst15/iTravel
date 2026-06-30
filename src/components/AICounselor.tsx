@@ -55,10 +55,14 @@ export default function AICounselor({ onSuggestAction }: AICounselorProps) {
         body: JSON.stringify({ messages: [...messages, userMsg] }),
       });
 
-      const data = await response.json();
+      let data: any = null;
+      const contentType = response.headers.get("content-type");
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      }
       
       if (!response.ok) {
-        throw new Error(data.error || "Failed to communicate with the advisor.");
+        throw new Error(data?.error || `Failed to communicate with the advisor (Status ${response.status}).`);
       }
 
       setMessages((prev) => [

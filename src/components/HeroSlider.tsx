@@ -65,16 +65,32 @@ export default function HeroSlider({ onContactClick }: HeroSliderProps) {
 
       {/* Main Text Content Container */}
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center">
-        <div className="max-w-2xl text-left space-y-5 md:space-y-6">
-          <motion.span
-            key={`sub-${index}`}
-            initial={{ opacity: 0, y: -10 }}
+        <div className="max-w-2xl text-left space-y-4 md:space-y-5">
+          {/* highly visible USP Beacon Badge */}
+          <motion.div
+            initial={{ opacity: 0, y: -15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="inline-block text-white font-display text-sm md:text-base font-bold tracking-[0.2em] uppercase"
+            transition={{ duration: 0.6 }}
+            className="inline-flex items-center gap-2 bg-[#FF4F01] text-white px-4 py-2 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest shadow-lg border border-white/20 backdrop-blur-sm self-start"
           >
-            {SLIDES[index].subtitle}
-          </motion.span>
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+            </span>
+            <span>PERSONALISED INTERVIEW PREPARATION</span>
+          </motion.div>
+
+          <div className="space-y-2 md:space-y-3">
+            <motion.span
+              key={`sub-${index}`}
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="inline-block text-white font-display text-xs md:text-sm font-bold tracking-[0.2em] uppercase pt-1"
+            >
+              {SLIDES[index].subtitle}
+            </motion.span>
+          </div>
 
           <motion.h2
             key={`title-${index}`}

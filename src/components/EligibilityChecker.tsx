@@ -66,9 +66,13 @@ export default function EligibilityChecker() {
         })
       });
 
-      const data = await response.json();
+      let data: any = null;
+      const contentType = response.headers.get("content-type");
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      }
       if (!response.ok) {
-        throw new Error(data.error || "Failed to finalize the assessment. Please try again.");
+        throw new Error(data?.error || `Failed to finalize the assessment (Status ${response.status}).`);
       }
 
       setResult(data);

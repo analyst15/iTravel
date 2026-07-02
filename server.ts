@@ -174,178 +174,196 @@ async function startServer() {
 
   // Submit Inquiry Endpoint (Sends email to techanalyst41@gmail.com)
   app.post("/api/submit-inquiry", async (req, res) => {
-    const { type, data } = req.body; // type can be "contact" or "visa"
+    try {
+      const { type, data } = req.body || {}; // type can be "contact" or "visa"
 
-    const smtpHost = process.env.SMTP_HOST || process.env.MAIL_HOST || "mail.ilearn-global.com";
-    const smtpPort = parseInt(process.env.SMTP_PORT || process.env.MAIL_PORT || "587", 10);
-    const smtpUser = process.env.SMTP_USER || process.env.MAIL_USERNAME || "support@ilearn-global.com";
-    const smtpPass = process.env.SMTP_PASS || process.env.MAIL_PASSWORD;
-    const fromAddress = process.env.MAIL_FROM_ADDRESS || smtpUser;
-    const fromName = process.env.MAIL_FROM_NAME || "iTravel Premium Services";
+      const smtpHost = process.env.SMTP_HOST || process.env.MAIL_HOST || "mail.ilearn-global.com";
+      const smtpPort = parseInt(process.env.SMTP_PORT || process.env.MAIL_PORT || "587", 10);
+      const smtpUser = process.env.SMTP_USER || process.env.MAIL_USERNAME || "support@ilearn-global.com";
+      const smtpPass = process.env.SMTP_PASS || process.env.MAIL_PASSWORD;
+      const fromAddress = process.env.MAIL_FROM_ADDRESS || smtpUser;
+      const fromName = process.env.MAIL_FROM_NAME || "iTravel Premium Services";
 
-    const targetEmail = process.env.NOTIFICATION_RECIPIENT_EMAIL || process.env.NOTIFICATION_RECIPIENT || "itravel@ilearn-global.com";
+      const targetEmail = process.env.NOTIFICATION_RECIPIENT_EMAIL || process.env.NOTIFICATION_RECIPIENT || "itravel@ilearn-global.com";
 
-    let emailSubject = "";
-    let emailHtml = "";
+      // Verify if SMTP is actually configured with non-placeholder passwords
+      const isSmtpConfigured = !!(
+        smtpUser && 
+        smtpPass && 
+        smtpPass !== "YOUR_SMTP_PASSWORD" && 
+        smtpPass !== "YOUR_MAIL_PASSWORD" && 
+        smtpPass !== "YOUR_PASSWORD" &&
+        smtpPass !== "YOUR_SMTP_PASS"
+      );
 
-    if (type === "contact") {
-      const { name, email, phone, service, countryOfChoice, message } = data || {};
-      emailSubject = `[iTravel Inquiry] - ${service ? service.toUpperCase() : "GENERAL CONTACT"} - ${name || "Unknown Applicant"}`;
-      emailHtml = `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; color: #334155;">
-          <h2 style="color: #023b6d; margin-top: 0; text-transform: uppercase; font-size: 20px; border-bottom: 2px solid #ff4f01; padding-bottom: 8px;">New Portal Inquiry Received</h2>
-          <p style="font-size: 14px; line-height: 1.5; color: #64748b;">A visitor has submitted a new service inquiry on the iTravel platform:</p>
-          
-          <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
-            <tr>
-              <td style="padding: 8px 0; font-weight: bold; width: 140px; color: #1e293b;">Full Name:</td>
-              <td style="padding: 8px 0; color: #475569;">${name || "N/A"}</td>
-            </tr>
-            <tr>
-              <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Email Address:</td>
-              <td style="padding: 8px 0; color: #475569;"><a href="mailto:${email}" style="color: #ff4f01; text-decoration: none;">${email || "N/A"}</a></td>
-            </tr>
-            <tr>
-              <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Phone Number:</td>
-              <td style="padding: 8px 0; color: #475569;">${phone || "N/A"}</td>
-            </tr>
-            <tr>
-              <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Service Preferred:</td>
-              <td style="padding: 8px 0; color: #023b6d; font-weight: 600;">${service || "N/A"}</td>
-            </tr>
-            <tr>
-              <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Country of Choice:</td>
-              <td style="padding: 8px 0; color: #023b6d; font-weight: 600;">${countryOfChoice || "N/A"}</td>
-            </tr>
-          </table>
+      let emailSubject = "";
+      let emailHtml = "";
 
-          <div style="margin-top: 20px; background-color: #f8fafc; border-left: 4px solid #023b6d; padding: 12px 16px; border-radius: 0 8px 8px 0;">
-            <p style="margin: 0 0 6px 0; font-size: 13px; color: #023b6d; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold;">Message Details:</p>
-            <p style="margin: 0; font-size: 13px; line-height: 1.6; white-space: pre-wrap; color: #334155;">${message || "No comments written."}</p>
+      if (type === "contact") {
+        const { name, email, phone, service, countryOfChoice, message } = data || {};
+        emailSubject = `[iTravel Inquiry] - ${service ? service.toUpperCase() : "GENERAL CONTACT"} - ${name || "Unknown Applicant"}`;
+        emailHtml = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; color: #334155;">
+            <h2 style="color: #023b6d; margin-top: 0; text-transform: uppercase; font-size: 20px; border-bottom: 2px solid #ff4f01; padding-bottom: 8px;">New Portal Inquiry Received</h2>
+            <p style="font-size: 14px; line-height: 1.5; color: #64748b;">A visitor has submitted a new service inquiry on the iTravel platform:</p>
+            
+            <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold; width: 140px; color: #1e293b;">Full Name:</td>
+                <td style="padding: 8px 0; color: #475569;">${name || "N/A"}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Email Address:</td>
+                <td style="padding: 8px 0; color: #475569;"><a href="mailto:${email}" style="color: #ff4f01; text-decoration: none;">${email || "N/A"}</a></td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Phone Number:</td>
+                <td style="padding: 8px 0; color: #475569;">${phone || "N/A"}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Service Preferred:</td>
+                <td style="padding: 8px 0; color: #023b6d; font-weight: 600;">${service || "N/A"}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Country of Choice:</td>
+                <td style="padding: 8px 0; color: #023b6d; font-weight: 600;">${countryOfChoice || "N/A"}</td>
+              </tr>
+            </table>
+
+            <div style="margin-top: 20px; background-color: #f8fafc; border-left: 4px solid #023b6d; padding: 12px 16px; border-radius: 0 8px 8px 0;">
+              <p style="margin: 0 0 6px 0; font-size: 13px; color: #023b6d; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold;">Message Details:</p>
+              <p style="margin: 0; font-size: 13px; line-height: 1.6; white-space: pre-wrap; color: #334155;">${message || "No comments written."}</p>
+            </div>
+            
+            <footer style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #94a3b8; text-align: center;">
+              iTravel Platform Automation Gateway • Nairobi Headquarters
+            </footer>
           </div>
-          
-          <footer style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #94a3b8; text-align: center;">
-            iTravel Platform Automation Gateway • Nairobi Headquarters
-          </footer>
-        </div>
-      `;
-    } else {
-      const { id, applicantName, email, phone, passportNumber, destination, visaType, notes, files } = data || {};
-      emailSubject = `[iTravel Visa Application] - ${id || "NEW"} - ${destination ? destination.toUpperCase() : "GENERAL"} - ${applicantName || "Unknown"}`;
-      
-      const filesList = Array.isArray(files) 
-        ? files.map((f: any) => `<li>📁 <strong>${f.type || "File"}:</strong> ${f.name || "None"} ${f.uploaded ? "✅ (Ready)" : "❌ (Not Uploaded)"}</li>`).join("")
-        : "No files logged.";
+        `;
+      } else {
+        const { id, applicantName, email, phone, passportNumber, destination, visaType, notes, files } = data || {};
+        emailSubject = `[iTravel Visa Application] - ${id || "NEW"} - ${destination ? destination.toUpperCase() : "GENERAL"} - ${applicantName || "Unknown"}`;
+        
+        const filesList = Array.isArray(files) 
+          ? files.map((f: any) => `<li>📁 <strong>${f.type || "File"}:</strong> ${f.name || "None"} ${f.uploaded ? "✅ (Ready)" : "❌ (Not Uploaded)"}</li>`).join("")
+          : "No files logged.";
 
-      emailHtml = `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; color: #334155;">
-          <h2 style="color: #023b6d; margin-top: 0; text-transform: uppercase; font-size: 20px; border-bottom: 2px solid #ff4f01; padding-bottom: 8px;">New Visa Application Dossier Received</h2>
-          <p style="font-size: 14px; line-height: 1.5; color: #64748b;">A vetting case has been completed by an applicant on the iTravel platform:</p>
-          
-          <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
-            <tr>
-              <td style="padding: 8px 0; font-weight: bold; width: 140px; color: #1e293b;">Tracking ID:</td>
-              <td style="padding: 8px 0; color: #ff4f01; font-weight: bold;">${id || "N/A"}</td>
-            </tr>
-            <tr>
-              <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Applicant Name:</td>
-              <td style="padding: 8px 0; color: #475569;">${applicantName || "N/A"}</td>
-            </tr>
-            <tr>
-              <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Email Address:</td>
-              <td style="padding: 8px 0; color: #475569;"><a href="mailto:${email}" style="color: #023b6d; text-decoration: none;">${email || "N/A"}</a></td>
-            </tr>
-            <tr>
-              <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Phone Number:</td>
-              <td style="padding: 8px 0; color: #475569;">${phone || "N/A"}</td>
-            </tr>
-            <tr>
-              <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Passport Number:</td>
-              <td style="padding: 8px 0; color: #475569; font-family: monospace; font-size: 13px;">${passportNumber || "N/A"}</td>
-            </tr>
-            <tr>
-              <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Destination:</td>
-              <td style="padding: 10px 0; color: #023b6d; font-weight: bold; font-size: 14px;">✈️ ${destination || "N/A"}</td>
-            </tr>
-            <tr>
-              <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Visa Type:</td>
-              <td style="padding: 8px 0; color: #475569;">${visaType || "N/A"}</td>
-            </tr>
-          </table>
+        emailHtml = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; color: #334155;">
+            <h2 style="color: #023b6d; margin-top: 0; text-transform: uppercase; font-size: 20px; border-bottom: 2px solid #ff4f01; padding-bottom: 8px;">New Visa Application Dossier Received</h2>
+            <p style="font-size: 14px; line-height: 1.5; color: #64748b;">A vetting case has been completed by an applicant on the iTravel platform:</p>
+            
+            <table style="width: 100%; border-collapse: collapse; margin-top: 16px;">
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold; width: 140px; color: #1e293b;">Tracking ID:</td>
+                <td style="padding: 8px 0; color: #ff4f01; font-weight: bold;">${id || "N/A"}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Applicant Name:</td>
+                <td style="padding: 8px 0; color: #475569;">${applicantName || "N/A"}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Email Address:</td>
+                <td style="padding: 8px 0; color: #475569;"><a href="mailto:${email}" style="color: #023b6d; text-decoration: none;">${email || "N/A"}</a></td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Phone Number:</td>
+                <td style="padding: 8px 0; color: #475569;">${phone || "N/A"}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Passport Number:</td>
+                <td style="padding: 8px 0; color: #475569; font-family: monospace; font-size: 13px;">${passportNumber || "N/A"}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Destination:</td>
+                <td style="padding: 10px 0; color: #023b6d; font-weight: bold; font-size: 14px;">✈️ ${destination || "N/A"}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold; color: #1e293b;">Visa Type:</td>
+                <td style="padding: 8px 0; color: #475569;">${visaType || "N/A"}</td>
+              </tr>
+            </table>
 
-          <div style="margin-top: 18px; background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 16px; border-radius: 8px;">
-            <p style="margin: 0 0 6px 0; font-size: 12px; color: #023b6d; text-transform: uppercase; font-weight: bold;">Aggregated Dossier Documents:</p>
-            <ul style="margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: #334155;">
-              ${filesList}
-            </ul>
+            <div style="margin-top: 18px; background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 16px; border-radius: 8px;">
+              <p style="margin: 0 0 6px 0; font-size: 12px; color: #023b6d; text-transform: uppercase; font-weight: bold;">Aggregated Dossier Documents:</p>
+              <ul style="margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: #334155;">
+                ${filesList}
+              </ul>
+            </div>
+
+            <div style="margin-top: 16px; background-color: #fafaf9; border-left: 4px solid #ff4f01; padding: 12px 16px; border-radius: 0 8px 8px 0;">
+              <p style="margin: 0 0 6px 0; font-size: 12px; color: #ff4f01; text-transform: uppercase; font-weight: bold;">Applicant Extra Notes:</p>
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; white-space: pre-wrap; color: #44403c;">${notes || "No extra comments."}</p>
+            </div>
+            
+            <footer style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #94a3b8; text-align: center;">
+              iTravel Platform Application Gateway • Nairobi Headquarters
+            </footer>
           </div>
+        `;
+      }
 
-          <div style="margin-top: 16px; background-color: #fafaf9; border-left: 4px solid #ff4f01; padding: 12px 16px; border-radius: 0 8px 8px 0;">
-            <p style="margin: 0 0 6px 0; font-size: 12px; color: #ff4f01; text-transform: uppercase; font-weight: bold;">Applicant Extra Notes:</p>
-            <p style="margin: 0; font-size: 13px; line-height: 1.5; white-space: pre-wrap; color: #44403c;">${notes || "No extra comments."}</p>
-          </div>
-          
-          <footer style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #94a3b8; text-align: center;">
-            iTravel Platform Application Gateway • Nairobi Headquarters
-          </footer>
-        </div>
-      `;
-    }
+      // Return success IMMEDIATELY to prevent client-side network timeouts on cPanel or blocked outgoing SMTP ports.
+      // The email dispatch is done asynchronously in the background.
+      res.json({ 
+        success: true, 
+        message: "Your inquiry has been successfully registered on the server. Notification transmission has been scheduled."
+      });
 
-    // Return success IMMEDIATELY to prevent client-side network timeouts on cPanel or blocked outgoing SMTP ports.
-    // The email dispatch is done asynchronously in the background.
-    res.json({ 
-      success: true, 
-      message: "Your inquiry has been successfully registered on the server. Notification transmission has been scheduled."
-    });
+      if (isSmtpConfigured) {
+        // Execute nodemailer dispatch asynchronously
+        (async () => {
+          try {
+            const transporter = nodemailer.createTransport({
+              host: smtpHost,
+              port: smtpPort,
+              secure: smtpPort === 465,
+              auth: {
+                user: smtpUser,
+                pass: smtpPass
+              },
+              connectionTimeout: 10000, // 10 seconds timeout
+              greetingTimeout: 10000,   // 10 seconds timeout
+              socketTimeout: 15000,     // 15 seconds timeout
+              tls: {
+                rejectUnauthorized: false // Bypass SSL verification errors which are common on cPanel/local environments
+              }
+            });
 
-    if (smtpUser && smtpPass) {
-      // Execute nodemailer dispatch asynchronously
-      (async () => {
-        try {
-          const transporter = nodemailer.createTransport({
-            host: smtpHost,
-            port: smtpPort,
-            secure: smtpPort === 465,
-            auth: {
-              user: smtpUser,
-              pass: smtpPass
-            },
-            connectionTimeout: 10000, // 10 seconds timeout
-            greetingTimeout: 10000,   // 10 seconds timeout
-            socketTimeout: 15000,     // 15 seconds timeout
-            tls: {
-              rejectUnauthorized: false // Bypass SSL verification errors which are common on cPanel/local environments
-            }
-          });
+            await transporter.sendMail({
+              from: `"${fromName}" <${fromAddress || smtpUser}>`,
+              to: targetEmail,
+              subject: emailSubject,
+              html: emailHtml
+            });
 
-          await transporter.sendMail({
-            from: `"${fromName}" <${fromAddress || smtpUser}>`,
-            to: targetEmail,
-            subject: emailSubject,
-            html: emailHtml
-          });
-
-          console.log(`[SMTP SUCCESS] Asynchronously sent inquiry email notification to ${targetEmail} via ${smtpHost}`);
-        } catch (err: any) {
-          console.error(`[SMTP ERROR] Asynchronous mail dispatch failed to ${targetEmail}:`, err.message);
-          console.log("\n======================== [SMTP FAILBACK LOG] ========================");
-          console.log(`TO: ${targetEmail}`);
-          console.log(`FROM: "${fromName}" <${fromAddress}>`);
-          console.log(`SUBJECT: ${emailSubject}`);
-          console.log("---------------------------------------------------------------------");
-          console.log("PAYLOAD DATA:", JSON.stringify(data, null, 2));
-          console.log("=====================================================================\n");
-        }
-      })();
-    } else {
-      console.log(`[SMTP SKIPPED] No SMTP_USER / MAIL_USERNAME configured. Falling back to local logging.`);
-      console.log("\n======================== [LOCAL EMAIL INQUIRY RECORD] ========================");
-      console.log(`TO: ${targetEmail}`);
-      console.log(`SUBJECT: ${emailSubject}`);
-      console.log("------------------------------------------------------------------------------");
-      console.log("PAYLOAD DATA:", JSON.stringify(data, null, 2));
-      console.log("==============================================================================\n");
+            console.log(`[SMTP SUCCESS] Asynchronously sent inquiry email notification to ${targetEmail} via ${smtpHost}`);
+          } catch (err: any) {
+            console.error(`[SMTP ERROR] Asynchronous mail dispatch failed to ${targetEmail}:`, err.message);
+            console.log("\n======================== [SMTP FAILBACK LOG] ========================");
+            console.log(`TO: ${targetEmail}`);
+            console.log(`FROM: "${fromName}" <${fromAddress}>`);
+            console.log(`SUBJECT: ${emailSubject}`);
+            console.log("---------------------------------------------------------------------");
+            console.log("PAYLOAD DATA:", JSON.stringify(data, null, 2));
+            console.log("=====================================================================\n");
+          }
+        })();
+      } else {
+        console.log(`[SMTP SKIPPED] No SMTP_USER / MAIL_USERNAME configured. Falling back to local logging.`);
+        console.log("\n======================== [LOCAL EMAIL INQUIRY RECORD] ========================");
+        console.log(`TO: ${targetEmail}`);
+        console.log(`SUBJECT: ${emailSubject}`);
+        console.log("------------------------------------------------------------------------------");
+        console.log("PAYLOAD DATA:", JSON.stringify(data, null, 2));
+        console.log("==============================================================================\n");
+      }
+    } catch (error: any) {
+      console.error("Error in submit-inquiry endpoint:", error);
+      res.status(500).json({ 
+        success: false, 
+        error: `Inquiry registered locally on the server container, but failed to deliver notification. Details: ${error?.message || error}` 
+      });
     }
   });
 
@@ -354,8 +372,19 @@ async function startServer() {
     const smtpUser = process.env.SMTP_USER || process.env.MAIL_USERNAME || "support@ilearn-global.com";
     const smtpPass = process.env.SMTP_PASS || process.env.MAIL_PASSWORD;
     const recipient = process.env.NOTIFICATION_RECIPIENT_EMAIL || process.env.NOTIFICATION_RECIPIENT || "itravel@ilearn-global.com";
+    
+    // Check if it's a real set of credentials or just fallback placeholder values
+    const isSmtpConfigured = !!(
+      smtpUser && 
+      smtpPass && 
+      smtpPass !== "YOUR_SMTP_PASSWORD" && 
+      smtpPass !== "YOUR_MAIL_PASSWORD" && 
+      smtpPass !== "YOUR_PASSWORD" &&
+      smtpPass !== "YOUR_SMTP_PASS"
+    );
+
     res.json({
-      configured: !!(smtpUser && smtpPass),
+      configured: isSmtpConfigured,
       user: smtpUser || null,
       host: process.env.SMTP_HOST || process.env.MAIL_HOST || "mail.ilearn-global.com",
       port: process.env.SMTP_PORT || process.env.MAIL_PORT || "587",

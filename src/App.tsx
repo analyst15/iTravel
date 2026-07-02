@@ -67,7 +67,78 @@ import CountryMarquee from "./components/CountryMarquee";
 import EventsPage from "./components/EventsPage";
 
 export default function App() {
-  const [view, setView] = useState<"home" | "tracker" | "apply" | "ai-advisor" | "assessment" | "packages" | "agency-portal" | "contact" | "events">("home");
+  const [activeEventId, setActiveEventId] = useState<string | null>(() => {
+    const path = window.location.pathname;
+    if (path.startsWith("/events/")) {
+      return path.substring(8).replace(/\/$/, "");
+    }
+    const params = new URLSearchParams(window.location.search);
+    return params.get("event") || params.get("id");
+  });
+
+  const [view, setView] = useState<"home" | "tracker" | "apply" | "ai-advisor" | "assessment" | "packages" | "agency-portal" | "contact" | "events">(() => {
+    const path = window.location.pathname;
+    if (path === "/events" || path === "/events/" || path.startsWith("/events/")) return "events";
+    if (path === "/contact" || path === "/contact/") return "contact";
+    
+    const parsed = path.substring(1);
+    const validViews = ["home", "tracker", "apply", "ai-advisor", "assessment", "packages", "agency-portal", "contact", "events"];
+    if (validViews.includes(parsed)) {
+      return parsed as any;
+    }
+    return "home";
+  });
+
+  // Keep URL pathname in sync with React view state
+  useEffect(() => {
+    let path = "/";
+    if (view === "events") {
+      if (activeEventId) {
+        path = `/events/${activeEventId}`;
+      } else {
+        path = "/events";
+      }
+    } else if (view === "contact") {
+      path = "/contact";
+    } else if (view === "home") {
+      path = "/";
+    } else {
+      path = `/${view}`;
+    }
+    
+    if (window.location.pathname !== path) {
+      window.history.pushState({ view, activeEventId }, "", path);
+    }
+  }, [view, activeEventId]);
+
+  // Handle browser back and forward navigation
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname;
+      const params = new URLSearchParams(window.location.search);
+      const urlEventId = params.get("event") || params.get("id") || (path.startsWith("/events/") ? path.substring(8).replace(/\/$/, "") : null);
+      
+      setActiveEventId(urlEventId);
+
+      if (path === "/events" || path === "/events/" || path.startsWith("/events/")) {
+        setView("events");
+      } else if (path === "/contact" || path === "/contact/") {
+        setView("contact");
+      } else {
+        const parsed = path.substring(1) || "home";
+        const validViews = ["home", "tracker", "apply", "ai-advisor", "assessment", "packages", "agency-portal", "contact", "events"];
+        if (validViews.includes(parsed)) {
+          setView(parsed as any);
+        } else {
+          setView("home");
+        }
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
   const [applications, setApplications] = useState<VisaApplication[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedDestName, setSelectedDestName] = useState<string | undefined>(undefined);
@@ -670,7 +741,7 @@ export default function App() {
 
         {/* TAB 9: Dedicated Consular Events Page */}
         {view === "events" && (
-          <EventsPage />
+          <EventsPage activeEventId={activeEventId} onSelectEventId={setActiveEventId} />
         )}
 
       </main>

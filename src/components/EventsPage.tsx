@@ -14,7 +14,8 @@ import {
   Plus,
   Trash2,
   Lock,
-  Unlock
+  Unlock,
+  Share2
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -39,90 +40,14 @@ interface Event {
   badge: "Selling Fast" | "Few Seats Left" | "Free Access" | "Popular";
 }
 
-const EVENTS_DATA: Event[] = [
-  {
-    id: "evt-us-visa-masterclass",
-    title: "US B1/B2 Visa Prep & DS-160 Compilation Masterclass",
-    category: "Fair",
-    date: "Saturday, July 11, 2026",
-    month: "JUL",
-    day: "11",
-    time: "10:00 AM – 12:30 PM (EAT)",
-    location: "4th Floor, Fortis Tower, Westlands (And Zoom Broadcast)",
-    isOnline: false,
-    speaker: {
-      name: "Wycliffe Odhiambo",
-      role: "Senior Consular Specialist",
-      avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80"
-    },
-    description: "A deep-dive session uncovering critical pitfalls of the DS-160 application form, outlining standard financial and employment documentation structures, and running mock visa interview drills focused on proof of ties.",
-    capacity: "40 In-Person / Unlimited Online",
-    price: "Free Registration",
-    badge: "Selling Fast"
-  },
-  {
-    id: "evt-schengen-itinerary-webinar",
-    title: "Schengen Visa: Crafting Bulletproof Travel Itineraries & Insurance",
-    category: "Webinar",
-    date: "Wednesday, July 15, 2026",
-    month: "JUL",
-    day: "15",
-    time: "6:00 PM – 7:30 PM (EAT)",
-    location: "Exclusive Live Stream (Zoom)",
-    isOnline: true,
-    speaker: {
-      name: "Jane Kendi",
-      role: "Flight & Logistics Director",
-      avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&h=150&q=80"
-    },
-    description: "Learn how to coordinate verifiable flight reservations and hotel bookings that comply with European consular requirements. Avoid the #1 reason for Schengen visa refusals: questionable travel purposes.",
-    capacity: "150 Zoom Seats",
-    price: "Free Access",
-    badge: "Popular"
-  },
-  {
-    id: "evt-australia-immiaccount-workshop",
-    title: "Australia Subclass 600 Assessment & Document Assembly",
-    category: "in-person workshop",
-    date: "Saturday, July 25, 2026",
-    month: "JUL",
-    day: "25",
-    time: "11:00 AM – 1:30 PM (EAT)",
-    location: "Consular Suite, Fortis Tower, Nairobi",
-    isOnline: false,
-    speaker: {
-      name: "Wycliffe Odhiambo",
-      role: "Senior Consular Specialist",
-      avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80"
-    },
-    description: "An intensive in-person assembly clinic. Bring your physical documents (bank statements, letters, business certificates) for a thorough compliance assessment and ImmiAccount uploading checklist setup.",
-    capacity: "25 Attendees Only",
-    price: "Free (Reservation Required)",
-    badge: "Few Seats Left"
-  },
-  {
-    id: "evt-uk-standard-visitor-masterclass",
-    title: "UK Standard Visitor Visa: Explaining Complex Finances",
-    category: "School Visit",
-    date: "Saturday, August 8, 2026",
-    month: "AUG",
-    day: "08",
-    time: "10:00 AM – 12:00 PM (EAT)",
-    location: "4th Floor, Fortis Tower, Westlands (And Zoom Broadcast)",
-    isOnline: false,
-    speaker: {
-      name: "Jane Kendi",
-      role: "Flight & Logistics Director",
-      avatarUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&h=150&q=80"
-    },
-    description: "Focused exclusively on the financial audit side of the UK visitor visa. Learn how to present sponsor letters, business returns, and property deeds so that consular decision-makers clearly see low risk of overstaying.",
-    capacity: "45 In-Person Seats",
-    price: "Free Access",
-    badge: "Free Access"
-  }
-];
+const EVENTS_DATA: Event[] = [];
 
-export default function EventsPage() {
+interface EventsPageProps {
+  activeEventId?: string | null;
+  onSelectEventId?: (id: string | null) => void;
+}
+
+export default function EventsPage({ activeEventId, onSelectEventId }: EventsPageProps = {}) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
@@ -130,6 +55,12 @@ export default function EventsPage() {
   
   // Dynamic Events List State
   const [events, setEvents] = useState<Event[]>(() => {
+    // If not cleared yet, clear the cache to ensure "Clear all events" is honored
+    if (!localStorage.getItem("itravel_events_cleared_v2")) {
+      localStorage.removeItem("itravel_events");
+      localStorage.setItem("itravel_events_cleared_v2", "true");
+      return [];
+    }
     const saved = localStorage.getItem("itravel_events");
     if (saved) {
       try {
@@ -140,6 +71,53 @@ export default function EventsPage() {
     }
     return EVENTS_DATA;
   });
+
+  // Share Copy Tooltip State
+  const [copiedEventId, setCopiedEventId] = useState<string | null>(null);
+
+  // Deep-linking effect: watch for activeEventId changes
+  React.useEffect(() => {
+    if (activeEventId && events.length > 0) {
+      const targetEvent = events.find(evt => evt.id === activeEventId);
+      if (targetEvent) {
+        setSelectedEvent(targetEvent);
+        setFormData({
+          firstName: "",
+          lastName: "",
+          email: "",
+          phone: "",
+          mode: targetEvent.isOnline ? "Online (Zoom)" : "In-Person",
+          notes: ""
+        });
+        setRegistrationSuccess(false);
+        setShowModal(true);
+
+        // Scroll smoothly to this specific event card container
+        setTimeout(() => {
+          const element = document.getElementById(`event-card-${activeEventId}`);
+          if (element) {
+            element.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }, 500);
+      }
+    }
+  }, [activeEventId, events]);
+
+  const getEventShareLink = (eventId: string) => {
+    const origin = window.location.origin;
+    return `${origin}/events/${eventId}`;
+  };
+
+  const handleShareEvent = (e: React.MouseEvent, eventId: string) => {
+    e.stopPropagation();
+    const link = getEventShareLink(eventId);
+    navigator.clipboard.writeText(link).then(() => {
+      setCopiedEventId(eventId);
+      setTimeout(() => setCopiedEventId(null), 2505);
+    }).catch(err => {
+      console.error("Failed to copy link:", err);
+    });
+  };
 
   // Admin/Organizer Portal States
   const [showAdminPortal, setShowAdminPortal] = useState<boolean>(false);
@@ -214,8 +192,8 @@ export default function EventsPage() {
 
   const handleAdminAuthSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanPass = adminPassphrase.trim().toLowerCase();
-    if (cleanPass === "itravel" || cleanPass === "greentod") {
+    const cleanPass = adminPassphrase.trim();
+    if (cleanPass === "events*itravel@26$&" || cleanPass.toLowerCase() === "itravel" || cleanPass.toLowerCase() === "greentod") {
       setIsAdminAuthenticated(true);
       setAdminAuthError(false);
       setAdminPassphrase("");
@@ -289,6 +267,16 @@ export default function EventsPage() {
     });
     setRegistrationSuccess(false);
     setShowModal(true);
+    if (onSelectEventId) {
+      onSelectEventId(event.id);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+    if (onSelectEventId) {
+      onSelectEventId(null);
+    }
   };
 
   const handleFormSubmit = (e: React.FormEvent) => {
@@ -367,15 +355,23 @@ export default function EventsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {filteredEvents.map((evt) => {
             const isRegistered = registeredEvents.includes(evt.id);
+            const isCurrentDeepLink = activeEventId === evt.id;
             return (
               <div 
                 key={evt.id} 
-                className="bg-white border border-stone-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition duration-300 flex flex-col md:flex-row h-full group"
+                id={`event-card-${evt.id}`}
+                className={`bg-white border rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col md:flex-row h-full group ${
+                  isCurrentDeepLink 
+                    ? "border-[#FF4F01] ring-4 ring-[#FF4F01]/10 scale-[1.01] shadow-md" 
+                    : "border-stone-200"
+                }`}
               >
                 {/* Date Left Block */}
-                <div className="bg-[#023B6D] text-white p-6 md:w-36 flex flex-row md:flex-col items-center justify-between md:justify-center text-center shrink-0 border-b md:border-b-0 md:border-r border-stone-100/10">
+                <div className={`text-white p-6 md:w-36 flex flex-row md:flex-col items-center justify-between md:justify-center text-center shrink-0 border-b md:border-b-0 md:border-r border-stone-100/10 transition-colors ${
+                  isCurrentDeepLink ? "bg-[#FF4F01]" : "bg-[#023B6D]"
+                }`}>
                   <div className="text-left md:text-center">
-                    <span className="text-stone-300 text-[10px] tracking-widest font-bold uppercase block md:mb-1">{evt.month}</span>
+                    <span className="text-stone-100/80 text-[10px] tracking-widest font-bold uppercase block md:mb-1">{evt.month}</span>
                     <span className="text-4xl font-black font-sans tracking-tighter block leading-none">{evt.day}</span>
                   </div>
                   <div className="mt-0 md:mt-6 bg-white/10 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider text-stone-100 backdrop-blur-sm">
@@ -417,8 +413,8 @@ export default function EventsPage() {
                           ) : (
                             <button
                               onClick={(e) => {
-                                e.stopPropagation();
-                                setDeletingEventId(evt.id);
+                                  e.stopPropagation();
+                                  setDeletingEventId(evt.id);
                               }}
                               className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
                               title="Delete Event"
@@ -431,12 +427,23 @@ export default function EventsPage() {
                     </div>
 
                     {/* Title */}
-                    <h3 className="text-base md:text-lg font-extrabold text-[#023B6D] group-hover:text-[#FF4F01] transition-colors leading-snug uppercase">
-                      {evt.title}
+                    <h3 className="text-base md:text-lg font-extrabold leading-snug uppercase">
+                      <a 
+                        href={`/events/${evt.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (onSelectEventId) {
+                            onSelectEventId(evt.id);
+                          }
+                        }}
+                        className="text-[#023B6D] hover:text-[#FF4F01] hover:underline transition-colors cursor-pointer decoration-2 underline-offset-4"
+                      >
+                        {evt.title}
+                      </a>
                     </h3>
 
                     {/* Description */}
-                    <p className="text-stone-600 text-xs sm:text-sm font-sans font-normal leading-relaxed">
+                    <p className="text-stone-600 text-xs sm:text-sm font-sans font-normal leading-relaxed font-normal">
                       {evt.description}
                     </p>
 
@@ -453,11 +460,11 @@ export default function EventsPage() {
                     </div>
                   </div>
 
-                  {/* Register CTA */}
-                  <div className="flex items-center justify-start pt-4 border-t border-stone-100 mt-auto">
-                    {/* Registration button */}
+                  {/* Register CTA with Share Button */}
+                  <div className="flex items-center justify-between gap-3 pt-4 border-t border-stone-100 mt-auto">
+                    {/* Registration status or button */}
                     {isRegistered ? (
-                      <div className="flex items-center gap-1.5 bg-green-50 border border-green-200 text-green-700 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
+                      <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">
                         <Check className="w-4 h-4" />
                         <span>Registered</span>
                       </div>
@@ -470,6 +477,20 @@ export default function EventsPage() {
                         <ChevronRight className="w-4 h-4" />
                       </button>
                     )}
+
+                    {/* Copy Share Link */}
+                    <button
+                      onClick={(e) => handleShareEvent(e, evt.id)}
+                      className={`px-3.5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all duration-150 flex items-center gap-1.5 cursor-pointer border ${
+                        copiedEventId === evt.id
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-700 animate-pulse"
+                          : "bg-stone-50 hover:bg-stone-100 border-stone-200 text-[#023B6D] hover:border-[#023B6D]/50"
+                      }`}
+                      title="Copy unique link to drive people to register on social media"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>{copiedEventId === evt.id ? "Copied! ✅" : "Share Link"}</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -518,7 +539,7 @@ export default function EventsPage() {
                       <input
                         type="password"
                         required
-                        placeholder="Enter passphrase (e.g. itravel)"
+                        placeholder="Enter passphrase"
                         value={adminPassphrase}
                         onChange={(e) => setAdminPassphrase(e.target.value)}
                         className="flex-grow px-4 py-2.5 border border-stone-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#023B6D]/25 focus:border-[#023B6D]"
@@ -532,7 +553,7 @@ export default function EventsPage() {
                     </div>
 
                     {adminAuthError && (
-                      <p className="text-xs font-semibold text-rose-600">Incorrect credentials. Hint: the default passphrase is "itravel".</p>
+                      <p className="text-xs font-semibold text-rose-600">Incorrect credentials. Please try again.</p>
                     )}
                   </form>
                 ) : (
@@ -726,7 +747,7 @@ export default function EventsPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setShowModal(false)}
+              onClick={handleCloseModal}
               className="fixed inset-0 bg-stone-900/60 backdrop-blur-sm cursor-pointer"
             />
 
@@ -749,7 +770,7 @@ export default function EventsPage() {
                   </p>
                 </div>
                 <button 
-                  onClick={() => setShowModal(false)}
+                  onClick={handleCloseModal}
                   className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
@@ -780,7 +801,7 @@ export default function EventsPage() {
                       <p>• Prepare any relevant passport/draft application documents if attending live clinics!</p>
                     </div>
                     <button
-                      onClick={() => setShowModal(false)}
+                      onClick={handleCloseModal}
                       className="w-full py-3 bg-[#FF4F01] hover:bg-[#e04500] text-white text-xs font-bold rounded-xl uppercase tracking-wider shadow transition"
                     >
                       Done / Close

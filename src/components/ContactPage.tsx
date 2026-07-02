@@ -53,11 +53,15 @@ export function ContactPage() {
       if (response.ok && (!resData || resData.success !== false)) {
         setSubmitted(true);
       } else {
-        setSubmitError(resData?.error || "We registered your inquiry on our servers, but encountered a transmission issue. You can use the Direct Email link below to dispatch it manually.");
+        if (response.status === 404) {
+          setSubmitError("Notice: Static Hosting Environment Detected (Vercel). The automated email transmission server is not active in this environment. Please scroll down and click 'Send via Email Client' below to dispatch your message manually!");
+        } else {
+          setSubmitError(resData?.error || "We registered your inquiry on our servers, but encountered a transmission issue. You can use the Direct Email link below to dispatch it manually.");
+        }
       }
     } catch (err) {
       console.error("Error submitting contact inquiry:", err);
-      setSubmitError("Network connection error. It looks like our automated inquiry system is currently offline or unreachable. Please try again or use the Direct Email options below.");
+      setSubmitError("Static Hosting / Backend Unreachable: The backend API is unreachable in this environment (e.g., static hosting on Vercel). Please scroll down and click 'Send via Email Client' below to complete your submission!");
     } finally {
       setLoading(false);
     }
